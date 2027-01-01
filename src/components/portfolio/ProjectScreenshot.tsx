@@ -5,12 +5,17 @@ import type { ProjectScreenshot as ProjectScreenshotContent } from "@/content/ty
 
 interface ProjectScreenshotProps {
   readonly screenshot: ProjectScreenshotContent;
-  readonly sourceLabel: string;
   readonly enlargeLabel: string;
   readonly closeLabel: string;
 }
 
-export function ProjectScreenshot({ screenshot, sourceLabel, enlargeLabel, closeLabel }: ProjectScreenshotProps): React.JSX.Element {
+/** Each screenshot ships as name.webp plus name-640.webp and name-1080.webp for the card. */
+function cardSources({ src, width }: ProjectScreenshotContent): string {
+  const smaller = [640, 1080].map((size) => `${src.replace(".webp", `-${size}.webp`)} ${size}w`);
+  return [...smaller, `${src} ${width}w`].join(", ");
+}
+
+export function ProjectScreenshot({ screenshot, enlargeLabel, closeLabel }: ProjectScreenshotProps): React.JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const open = (): void => dialogRef.current?.showModal();
@@ -24,20 +29,16 @@ export function ProjectScreenshot({ screenshot, sourceLabel, enlargeLabel, close
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={screenshot.src}
+            srcSet={cardSources(screenshot)}
+            sizes="(max-width: 760px) 82vw, 41vw"
             width={screenshot.width}
             height={screenshot.height}
             alt={screenshot.alt}
             loading="lazy"
             decoding="async"
           />
-          <span className="project-shot__static" data-shot-static aria-hidden="true" />
-          <span className="project-shot__glare" aria-hidden="true" />
           <span className="project-shot__zoom">{enlargeLabel}</span>
         </button>
-        <figcaption className="project-shot__bar" aria-hidden="true">
-          <span>SRC {"//"} {sourceLabel}</span>
-          <span>{screenshot.width}×{screenshot.height}</span>
-        </figcaption>
       </figure>
       <dialog
         ref={dialogRef}
@@ -50,8 +51,9 @@ export function ProjectScreenshot({ screenshot, sourceLabel, enlargeLabel, close
         <button type="button" className="project-lightbox__close" onClick={close}>
           {closeLabel} ✕
         </button>
+        {/* Lazy inside a closed dialog: the full-size file is only fetched when someone opens it. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={screenshot.src} width={screenshot.width} height={screenshot.height} alt="" />
+        <img src={screenshot.src} width={screenshot.width} height={screenshot.height} alt="" loading="lazy" />
       </dialog>
     </>
   );

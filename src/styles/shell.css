@@ -10,7 +10,7 @@
   top: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(0.75rem, 1.8vw, 1.5rem);
   min-height: 4.25rem;
@@ -33,13 +33,8 @@
   max-width: 70rem;
   border-color: rgb(216 137 141 / 25%);
   border-radius: 0;
-  background:
-    url("/signal-noise.svg") repeat,
-    repeating-linear-gradient(to bottom, rgb(185 190 194 / 2%) 0 1px, transparent 1px 3px, rgb(0 0 0 / 14%) 3px 4px),
-    rgb(13 12 14 / var(--header-floating-alpha, 82%));
-  background-size: 120px 120px, auto, auto;
-  background-blend-mode: soft-light, normal, normal;
-  backdrop-filter: blur(var(--header-floating-blur, 6px));
+  background: rgb(13 12 14 / 94%);
+  backdrop-filter: blur(8px);
   box-shadow: 0 0.875rem 2rem rgb(0 0 0 / 42%);
 }
 
@@ -90,7 +85,6 @@
   border-radius: 50%;
   background: var(--color-accent-on-dark);
   box-shadow: 0 0 0.5rem rgb(216 137 141 / 70%);
-  animation: header-rec 2.4s ease-in-out infinite;
 }
 
 @keyframes header-rec {
@@ -98,11 +92,6 @@
     opacity: 0.35;
     box-shadow: none;
   }
-}
-
-.experience-header__rec {
-  color: var(--color-muted);
-  font-weight: 500;
 }
 
 .experience-header nav {
@@ -137,37 +126,16 @@
   padding: 0.5rem 0.75rem;
   color: var(--color-muted);
   font-family: var(--font-code);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
   transition: color 160ms ease, background 160ms ease;
-}
-
-.experience-header__channel-copy {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5ch;
-}
-
-.experience-header__channel-number {
-  color: var(--color-muted);
-  font-size: 0.6875rem;
-  opacity: 0.55;
-  transition: color 160ms ease;
 }
 
 .experience-header__navigation a:hover,
 .experience-header__navigation a:focus-visible {
   color: var(--color-ink);
   background: rgb(166 83 87 / 12%);
-}
-
-.experience-header__navigation a:hover .experience-header__channel-number,
-.experience-header__navigation a:focus-visible .experience-header__channel-number {
-  color: var(--color-accent-on-dark);
-  opacity: 1;
 }
 
 .experience-header__navigation a:focus-visible {
@@ -177,11 +145,6 @@
 
 .experience-header__navigation a[aria-current="location"] {
   color: var(--color-ink);
-}
-
-.experience-header__navigation a[aria-current="location"] .experience-header__channel-number {
-  color: var(--color-accent-on-dark);
-  opacity: 1;
 }
 
 .experience-header__navigation a[aria-current="location"]::after {
@@ -195,64 +158,6 @@
   box-shadow: 0 0 0.5rem rgb(216 137 141 / 60%);
 }
 
-.experience-header__navigation a:hover .experience-header__channel-label {
-  animation: wired-glitch 320ms steps(2, end) 1;
-}
-
-.experience-header__osd {
-  display: flex;
-  align-items: center;
-  height: var(--header-control-height);
-  margin: 0;
-  padding-inline: 0.6rem;
-  color: var(--color-accent-on-dark);
-  font-family: var(--font-code);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0 0 0.5rem rgb(216 137 141 / 40%);
-  visibility: visible;
-  opacity: 1;
-  transition: visibility 0s, opacity 200ms ease;
-}
-
-.experience-header[data-mode="docked"] .experience-header__osd[data-channel="0"] {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.experience-header__osd[data-tuning="true"] {
-  animation: header-tune 360ms steps(3, end) 1;
-}
-
-.experience-header__osd-arrow {
-  margin-inline: 0.4em;
-}
-
-@keyframes header-tune {
-  0% {
-    opacity: 0;
-    filter: blur(1px);
-    transform: translateX(-2px);
-  }
-
-  40% {
-    opacity: 1;
-    transform: translateX(2px);
-  }
-
-  70% {
-    opacity: 0.5;
-  }
-
-  100% {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-}
-
 .experience-header__language {
   display: inline-flex;
   align-items: center;
@@ -261,7 +166,7 @@
   border: 1px solid var(--color-line);
   background: rgb(11 10 12 / 80%);
   font-family: var(--font-code);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-decoration: none;
 }
 
@@ -293,8 +198,9 @@
 }
 #profile,
 #projects,
+#experience,
 #capabilities,
 #education,
 #contact {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 3.5rem;
 }

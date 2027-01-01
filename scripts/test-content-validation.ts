@@ -47,6 +47,24 @@ const projectTechnologyMismatch: PortfolioContent = {
   },
 };
 
+const unusedTechnology = (content: PortfolioContent): PortfolioContent => ({
+  ...content,
+  method: {
+    ...content.method,
+    stages: [
+      { ...content.method.stages[0], capabilities: [...content.method.stages[0].capabilities, "COBOL"] },
+      content.method.stages[1],
+      content.method.stages[2],
+      content.method.stages[3],
+    ],
+  },
+});
+
+const experienceMismatch: PortfolioContent = {
+  ...portfolioEnglish,
+  experience: { ...portfolioEnglish.experience, items: [] },
+};
+
 const emptyMetadata: PortfolioContent = {
   ...portfolioEnglish,
   meta: {
@@ -76,41 +94,12 @@ const emptyContact: PortfolioContent = {
   },
 };
 
-const terminalFields = {
-  channelPrefix: "CH",
-  nodesLabel: "NODOS",
-  linkedLabel: "LINKED",
-  legendPrefix: "used in shipped projects",
-  legendLink: "See projects ↓",
-  linkedDescription: "usada en proyectos",
-  carrier: "NO CARRIER → CONECTADO",
-  sideNote: "PRESENT DAY, PRESENT TIME",
-} as const;
-const terminalFieldNames = [
-  "channelPrefix",
-  "nodesLabel",
-  "linkedLabel",
-  "legendPrefix",
-  "legendLink",
-  "linkedDescription",
-  "carrier",
-  "sideNote",
-] as const;
-
 const headerFields = {
-  broadcastLabel: "REC",
-  channelPrefix: "CH",
-  homeChannelLabel: "PROFILE",
-  currentChannelLabel: "Current section",
   navigationLabel: "Main navigation",
   skipLabel: "Skip to content",
   languageTargetLabel: "Español",
 } as const;
 const headerFieldNames = [
-  "broadcastLabel",
-  "channelPrefix",
-  "homeChannelLabel",
-  "currentChannelLabel",
   "navigationLabel",
   "skipLabel",
   "languageTargetLabel",
@@ -124,20 +113,6 @@ for (const field of headerFieldNames) {
   assert.throws(
     () => validatePortfolioPair(portfolioSpanish, invalidHeaderContent),
     new RegExp("Required content is empty for en:system.header." + field),
-  );
-}
-
-for (const field of terminalFieldNames) {
-  const invalidTerminalContent = {
-    ...portfolioEnglish,
-    method: {
-      ...portfolioEnglish.method,
-      terminal: { ...terminalFields, [field]: "" },
-    },
-  };
-  assert.throws(
-    () => validatePortfolioPair(portfolioSpanish, invalidTerminalContent),
-    new RegExp(`Required content is empty for en:method.terminal.${field}`),
   );
 }
 
@@ -168,6 +143,14 @@ assert.throws(
 assert.throws(
   () => validatePortfolioPair(portfolioSpanish, emptyContact),
   /Required content is empty for en:contact.heading/,
+);
+assert.throws(
+  () => validatePortfolioPair(unusedTechnology(portfolioSpanish), unusedTechnology(portfolioEnglish)),
+  /No project uses COBOL for es/,
+);
+assert.throws(
+  () => validatePortfolioPair(portfolioSpanish, experienceMismatch),
+  /Experience differs between Spanish and English content/,
 );
 
 process.stdout.write("Content validation contract is enforced.\n");

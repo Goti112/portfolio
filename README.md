@@ -12,26 +12,25 @@
 ## About
 
 This is my personal portfolio as an application developer. It is designed for
-recruiters first: every section answers a concrete question in a few seconds
-(what I build, which technologies I use, which projects prove it, where I
-studied, and how to reach me), wrapped in a "Wired" broadcast-terminal visual
-identity.
+recruiters first: projects with live demos come right after the introduction,
+then experience, technologies, education and contact. The "broadcast" look stays
+in the hero; the rest of the page is kept plain so the work is easy to read.
 
 ## Highlights
 
 - **Bilingual content (ES / EN)** from a single typed content model, with
   validation that keeps both languages structurally in sync.
-- **Channel-style navigation** with a scroll-spy header that marks the
-  current section.
-- **Technologies linked to real projects**: a capability is flagged `[LINKED]`
-  only when a published project actually uses it, so the list stays honest.
-- **Project cards built for scanning**: what it does, what I built, stack,
-  real screenshots and a click-to-enlarge viewer.
+- **Technologies backed by projects**: content validation fails if the list
+  names one that no published project uses.
+- **Project cards built for scanning**: summary, demo and code links, what I
+  built, stack and a click-to-enlarge screenshot.
+- **Readable from the first frame**: no intro animation covers the content, and
+  a test keeps readable text at 13px or more.
 - **Accessible and motion-aware**: keyboard navigation, skip link, automated
   axe checks, and every animation respects `prefers-reduced-motion`.
 - **Fully static export** served by Vercel, with no client-side data fetching.
 
-![Technologies section](docs/screenshots/portfolio-technologies.webp)
+![Projects section](docs/screenshots/portfolio-projects.webp)
 
 ## Tech stack
 
@@ -74,7 +73,7 @@ and `/es`, English at `/en`.
 ```text
 src/
   app/          Routes and layouts for each locale
-  components/   Page sections (header, technologies, projects, education, contact)
+  components/   Page sections (header, projects, experience, technologies, education, contact)
   content/      Typed ES / EN content and external destinations
   lib/          Content validation and shared helpers
   motion/       GSAP scenes and motion contracts
