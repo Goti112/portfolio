@@ -4,34 +4,14 @@ import { resolve } from "node:path";
 
 test("marks the current channel while scrolling", async ({ page }) => {
   await page.goto("/es");
-  const osd = page.locator(".experience-header__osd");
-  await expect(osd).toBeHidden();
-
   await page.locator("#projects").scrollIntoViewIfNeeded();
   await page.evaluate(() => document.getElementById("projects")?.scrollIntoView({ block: "start" }));
 
   const projectsLink = page.locator(".experience-header__navigation a[href='#projects']");
   await expect(projectsLink).toHaveAttribute("aria-current", "location");
   await expect(projectsLink).toHaveAttribute("data-active", "true");
-  await expect(osd).toBeVisible();
-  await expect(osd).toContainText("Proyectos");
   await expect(page.locator(".experience-header__navigation a[aria-current]")).toHaveCount(1);
 
-  const channelSpacing = await osd.evaluate((display) => {
-    const channel = display.querySelector("span[aria-hidden='true']");
-    const arrow = display.querySelector(".experience-header__osd-arrow");
-    const label = display.querySelector(".experience-header__osd-label");
-    if (channel === null || arrow === null || label === null) throw new Error("The channel display parts must exist.");
-    if (getComputedStyle(arrow).display === "none") return null;
-    return {
-      beforeArrow: arrow.getBoundingClientRect().left - channel.getBoundingClientRect().right,
-      afterArrow: label.getBoundingClientRect().left - arrow.getBoundingClientRect().right,
-    };
-  });
-  if (channelSpacing !== null) {
-    expect(channelSpacing.beforeArrow).toBeGreaterThan(0);
-    expect(channelSpacing.afterArrow).toBeGreaterThanOrEqual(3);
-  }
 });
 
 test("activates contact at the bottom of the page", async ({ page }) => {
@@ -58,23 +38,21 @@ test("clears the bottom channel when returning to the top", async ({ page }) => 
   await page.goto("/es");
 
   await page.locator(".experience-header__navigation a[href='#projects']").click();
-  await expect(page.locator(".experience-header__osd")).toContainText("Proyectos");
+  await expect(page.locator(".experience-header__navigation a[href='#projects']")).toHaveAttribute("aria-current", "location");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page.locator(".experience-header__navigation a[href='#contact']")).toHaveAttribute("aria-current", "location");
-  await expect(page.locator(".experience-header__osd")).toContainText("Contacto");
 
   await page.evaluate(() => window.scrollTo(0, 0));
 
   await expect(page.locator(".experience-header")).toHaveAttribute("data-mode", "docked");
-  await expect(page.locator(".experience-header__osd")).toContainText("PERFIL");
   await expect(page.locator(".experience-header__navigation a[aria-current]")).toHaveCount(0);
 });
 
-test("channel numbers do not change link names", async ({ page }) => {
+test("names every section link", async ({ page }) => {
   await page.goto("/es");
   const navigation = page.locator(".experience-header__navigation");
-  for (const name of ["Tecnologías", "Proyectos", "Formación", "Contacto"]) {
-    await expect(navigation.getByRole("link", { name, exact: true })).toHaveCount(1);
+  for (const name of ["Proyectos", "Experiencia", "Tecnologías", "Formación", "Contacto"]) {
+    await expect(navigation.getByRole("link", { name, exact: true, includeHidden: true })).toHaveCount(1);
   }
   await expect(page.getByRole("link", { name: "Miquel Manzano", exact: true })).toHaveCount(1);
 });
@@ -91,7 +69,7 @@ test("language switch shows the current locale", async ({ page }) => {
 });
 
 test("keeps header groups separated at narrow desktop widths", async ({ page }) => {
-  await page.setViewportSize({ width: 801, height: 900 });
+  await page.setViewportSize({ width: 1001, height: 900 });
   await page.goto("/es");
 
   const brand = await page.locator(".experience-header__brand").boundingBox();
@@ -106,122 +84,6 @@ test("keeps header groups separated at narrow desktop widths", async ({ page }) 
   expect(navigation.x + navigation.width).toBeLessThanOrEqual(language.x);
 });
 
-test("keeps brand and channel display apart at 320px", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 760 });
-  await page.goto("/es");
-  await page.evaluate(() => window.scrollTo(0, 400));
-
-  const osd = page.locator(".experience-header__osd");
-  await expect(osd).toBeVisible();
-  await expect(page.getByRole("link", { name: "Miquel Manzano", exact: true })).toHaveCount(1);
-  await expect(page.locator(".experience-header__brand-short")).toHaveText("M. MANZANO");
-  await expect(page.locator(".experience-header__brand-short")).toBeVisible();
-
-  const [brand, display] = await Promise.all([
-    page.locator(".experience-header__brand").boundingBox(),
-    osd.boundingBox(),
-  ]);
-  expect(brand !== null && display !== null && brand.x + brand.width + 8 <= display.x).toBe(true);
-
-  const touchHeights = await page.locator(".experience-header__navigation a, .experience-header__language").evaluateAll((controls) =>
-    controls.map((control) => control.getBoundingClientRect().height),
-  );
-  expect(touchHeights.every((height) => height >= 44)).toBe(true);
-
-  const labelBounds = await page.locator(".experience-header__channel-label").evaluateAll((labels) =>
-    labels.map((label) => {
-      const bounds = label.getBoundingClientRect();
-      return { left: bounds.left, right: bounds.right };
-    }),
-  );
-  for (let index = 0; index < labelBounds.length - 1; index += 1) {
-    const currentLabel = labelBounds.at(index);
-    const nextLabel = labelBounds.at(index + 1);
-    if (currentLabel === undefined || nextLabel === undefined) throw new Error("Expected each mobile channel label to have a neighboring cell.");
-    expect(currentLabel.right).toBeLessThanOrEqual(nextLabel.left);
-  }
-});
-
-test("shows the active channel clearly on mobile", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/es");
-
-  const projectsLink = page.locator(".experience-header__navigation a[href='#projects']");
-  await projectsLink.click();
-  await expect(projectsLink).toHaveAttribute("aria-current", "location");
-  await expect(projectsLink).toHaveCSS("background-color", "rgba(166, 83, 87, 0.16)");
-  await expect(projectsLink).toHaveCSS("min-height", "44px");
-  const underlineDisplay = await projectsLink.evaluate((link) => getComputedStyle(link, "::after").display);
-  expect(underlineDisplay).toBe("block");
-
-  const languageHeight = await page.locator(".experience-header__language").evaluate((language) => language.getBoundingClientRect().height);
-  expect(languageHeight).toBeGreaterThanOrEqual(44);
-});
-
-test("keeps English channel labels inside their cells across narrow layouts", async ({ page }) => {
-  for (const width of [320, 361, 481]) {
-    await page.setViewportSize({ width, height: 760 });
-    await page.goto("/en");
-
-    const cells = await page.locator(".experience-header__navigation li").evaluateAll((items) =>
-      items.map((item) => {
-        const itemBounds = item.getBoundingClientRect();
-        const link = item.querySelector("a");
-        const label = item.querySelector(".experience-header__channel-label");
-        if (link === null || label === null) throw new Error("Every channel cell must contain a link and label.");
-        const linkBounds = link.getBoundingClientRect();
-        const textRange = document.createRange();
-        textRange.selectNodeContents(label);
-        const textRects = Array.from(textRange.getClientRects());
-        if (textRects.length === 0) throw new Error("Every channel label must render text.");
-        return {
-          cellLeft: itemBounds.left,
-          cellRight: itemBounds.right,
-          linkLeft: linkBounds.left,
-          linkRight: linkBounds.right,
-          textLeft: Math.min(...textRects.map((bounds) => bounds.left)),
-          textRight: Math.max(...textRects.map((bounds) => bounds.right)),
-        };
-      }),
-    );
-
-    expect(cells).toHaveLength(4);
-    for (const cell of cells) {
-      expect(cell.linkLeft).toBeGreaterThanOrEqual(cell.cellLeft - 1);
-      expect(cell.linkRight).toBeLessThanOrEqual(cell.cellRight + 1);
-      expect(cell.textLeft).toBeGreaterThanOrEqual(cell.cellLeft - 1);
-      expect(cell.textRight).toBeLessThanOrEqual(cell.cellRight + 1);
-    }
-    for (let index = 0; index < cells.length - 1; index += 1) {
-      const currentCell = cells.at(index);
-      const nextCell = cells.at(index + 1);
-      if (currentCell === undefined || nextCell === undefined) throw new Error("Expected neighboring channel cells.");
-      expect(currentCell.textRight).toBeLessThanOrEqual(nextCell.textLeft + 1);
-    }
-  }
-});
-
-test("keeps mobile touch targets inside the channel frame", async ({ page }) => {
-  for (const width of [375, 481]) {
-    await page.setViewportSize({ width, height: 812 });
-    await page.goto("/es");
-
-    const navigation = await page.locator(".experience-header__navigation").boundingBox();
-    const language = await page.locator(".experience-header__language").boundingBox();
-    const targets = await page.locator(".experience-header__navigation a").evaluateAll((links) =>
-      links.map((link) => {
-        const bounds = link.getBoundingClientRect();
-        return { top: bounds.top, bottom: bounds.bottom, height: bounds.height };
-      }),
-    );
-    if (navigation === null || language === null) throw new Error("Expected navigation and language controls to have layout boxes.");
-
-    expect(targets.every((target) => target.top >= navigation.y && target.bottom <= navigation.y + navigation.height)).toBe(true);
-    expect(targets.every((target) => target.height >= 44)).toBe(true);
-    expect(Math.abs(navigation.height - language.height)).toBeLessThanOrEqual(1);
-  }
-});
-
 test("keeps the project heading below the floating mobile header", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -233,7 +95,7 @@ test("keeps the project heading below the floating mobile header", async ({ page
   await expect(header).toHaveAttribute("data-mode", "floating");
   const [headerBounds, headingBounds] = await Promise.all([
     header.boundingBox(),
-    page.locator("#projects .project-evidence__heading").boundingBox(),
+    page.locator("#projects .section-heading").boundingBox(),
   ]);
   if (headerBounds === null || headingBounds === null) throw new Error("Expected the floating header and project heading to have layout boxes.");
 
@@ -251,11 +113,9 @@ test("floating header keeps a gap from the viewport top", async ({ page }) => {
   const position = await header.evaluate((element) => ({
     transform: getComputedStyle(element).transform,
     stickyTop: getComputedStyle(element).top,
-    backgroundImage: getComputedStyle(element).backgroundImage,
   }));
   expect(position.transform).toBe("none");
   expect(Number.parseFloat(position.stickyTop)).toBeGreaterThanOrEqual(6);
-  expect(position.backgroundImage).toContain("signal-noise.svg");
 });
 
 test("aligns header modules vertically", async ({ page }) => {
@@ -292,57 +152,29 @@ test("aligns header modules vertically", async ({ page }) => {
   expect(layout.navigationBackground).toBe(layout.languageBackground);
 });
 
-test("clicking a distant channel tunes the display only once", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/es");
-  await page.evaluate(() => {
-    const record = { labels: [] as string[], tuneStarts: 0 };
-    (window as unknown as { __osdRecord: typeof record }).__osdRecord = record;
-    const osd = document.querySelector(".experience-header__osd");
-    if (osd === null) throw new Error("The channel display must exist before observing it.");
-    new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === "attributes") {
-          if (osd.getAttribute("data-tuning") === "true" && mutation.oldValue !== "true") record.tuneStarts += 1;
-        } else {
-          record.labels.push(osd.textContent ?? "");
-        }
-      }
-    }).observe(osd, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["data-tuning"],
-      attributeOldValue: true,
-    });
-  });
-  await page.locator(".experience-header__navigation a[href='#contact']").click();
-  await expect(page.locator(".experience-header__navigation a[href='#contact']")).toHaveAttribute("aria-current", "location");
-  await page.waitForTimeout(1200);
-
-  const record = await page.evaluate(() => (window as unknown as { __osdRecord: { labels: string[]; tuneStarts: number } }).__osdRecord);
-  expect(record.labels.length).toBeGreaterThan(0);
-  expect(record.labels.some((label) => /Proyectos|Formación/.test(label))).toBe(false);
-  expect(record.tuneStarts).toBe(1);
-});
-
-test("does not tune the display on first load", async ({ page }) => {
-  await page.goto("/es");
-  const osd = page.locator(".experience-header__osd");
-  await expect(osd).not.toHaveAttribute("data-tuning", "true");
-  await expect(osd).toHaveCSS("animation-name", "none");
-});
-
-test("disables header motion when reduced motion is requested", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/es");
-
-  await expect(page.locator(".experience-header__rec-dot")).toHaveCSS("animation-name", "none");
-  await expect(page.locator(".experience-header__osd")).toHaveCSS("animation-name", "none");
-  await expect(page.locator(".experience-header__osd")).toHaveCSS("transition-property", "none");
-  await page.locator(".experience-header__navigation a").first().hover();
-  await expect(page.locator(".experience-header__channel-label").first()).toHaveCSS("animation-name", "none");
+test("keeps the narrow header on one line with comfortable touch targets", async ({ page }) => {
+  for (const [route, width] of [["/es", 320], ["/en", 320], ["/es", 375], ["/en", 481], ["/es", 768]] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(route);
+    const header = await page.locator(".experience-header").boundingBox();
+    const controls = await page.locator(".experience-header__navigation a:visible, .experience-header__language").evaluateAll((links) =>
+      links.map((link) => {
+        const bounds = link.getBoundingClientRect();
+        return { left: bounds.left, right: bounds.right, top: bounds.top, height: bounds.height };
+      }),
+    );
+    const brand = await page.locator(".experience-header__brand").boundingBox();
+    if (header === null || brand === null) throw new Error("Expected the header to have a layout box.");
+    expect(header.height).toBeLessThanOrEqual(64);
+    expect(controls).toHaveLength(4);
+    let edge = brand.x + brand.width;
+    for (const control of controls) {
+      expect(control.height).toBeGreaterThanOrEqual(44);
+      expect(control.left).toBeGreaterThanOrEqual(edge - 1);
+      edge = control.right;
+    }
+    expect(edge).toBeLessThanOrEqual(header.x + header.width);
+  }
 });
 
 test("captures the requested header states", async ({ page }) => {
@@ -353,12 +185,10 @@ test("captures the requested header states", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es");
   await expect(page.locator(".experience-header")).toHaveAttribute("data-mode", "docked");
-  await expect(page.locator(".experience-header__osd")).toBeHidden();
   await page.screenshot({ path: resolve(outputDirectory, "header-docked-desktop-es.png"), animations: "disabled" });
 
   await page.goto("/en");
   await expect(page.locator(".experience-header")).toHaveAttribute("data-mode", "docked");
-  await expect(page.locator(".experience-header__osd")).toBeHidden();
   await page.screenshot({ path: resolve(outputDirectory, "header-docked-desktop-en.png"), animations: "disabled" });
 
   await page.goto("/es");
@@ -368,7 +198,7 @@ test("captures the requested header states", async ({ page }) => {
   await expect.poll(() => page.locator(".experience-header").evaluate((header) => header.getBoundingClientRect().top)).toBeGreaterThanOrEqual(6);
   const [desktopHeader, desktopHeading] = await Promise.all([
     page.locator(".experience-header").boundingBox(),
-    page.locator("#projects .project-evidence__heading").boundingBox(),
+    page.locator("#projects .section-heading").boundingBox(),
   ]);
   if (desktopHeader === null || desktopHeading === null) throw new Error("Expected the desktop floating header and project heading to have layout boxes.");
   expect(desktopHeading.y).toBeGreaterThanOrEqual(desktopHeader.y + desktopHeader.height);
@@ -384,7 +214,7 @@ test("captures the requested header states", async ({ page }) => {
   await expect.poll(() => page.locator(".experience-header").evaluate((header) => header.getBoundingClientRect().top)).toBeGreaterThanOrEqual(6);
   const [mobileHeader, mobileHeading] = await Promise.all([
     page.locator(".experience-header").boundingBox(),
-    page.locator("#projects .project-evidence__heading").boundingBox(),
+    page.locator("#projects .section-heading").boundingBox(),
   ]);
   if (mobileHeader === null || mobileHeading === null) throw new Error("Expected the mobile floating header and project heading to have layout boxes.");
   expect(mobileHeading.y).toBeGreaterThanOrEqual(mobileHeader.y + mobileHeader.height);

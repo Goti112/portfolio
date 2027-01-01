@@ -3,7 +3,7 @@ export const LOCALES = ["es", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export type PrimaryProjectId = "github-city" | "weft" | "animelist" | "lookdiff";
 export type FutureProjectId = "future-project-01" | "future-project-02" | "future-project-03";
-export type MethodStageId = "languages" | "web" | "data-applications" | "quality";
+export type MethodStageId = "languages" | "web" | "backend" | "quality";
 
 export type ExternalDestination =
   | { readonly status: "pending" }
@@ -11,7 +11,7 @@ export type ExternalDestination =
 
 export interface NavigationItem {
   readonly label: string;
-  readonly target: "projects" | "capabilities" | "education" | "contact";
+  readonly target: "projects" | "experience" | "capabilities" | "education" | "contact";
 }
 
 export interface PrimaryProject {
@@ -23,6 +23,8 @@ export interface PrimaryProject {
   readonly tooling: readonly string[];
   readonly screenshot: ProjectScreenshot;
   readonly repository: ExternalDestination;
+  /** Live version anyone can open. Left out when the project has none. */
+  readonly demo?: ExternalDestination;
 }
 
 export interface ProjectScreenshot {
@@ -45,22 +47,22 @@ export interface EducationItem {
   readonly institution: "Institut Bernat el Ferrer" | "Institut Gabriela Mistral";
   readonly startYear: number;
   readonly endYear: number | null;
-  readonly internship?: EducationInternship;
 }
 
-export interface EducationInternship {
-  readonly label: string;
+export interface ExperienceItem {
+  readonly id: string;
+  readonly role: string;
+  readonly company: string;
   readonly period: string;
   readonly startMonth: `${number}-${number}`;
   readonly endMonth: `${number}-${number}`;
-  readonly description: string;
+  readonly highlights: readonly string[];
   readonly technologies: readonly string[];
 }
 
 export interface MethodStage {
   readonly id: MethodStageId;
   readonly label: string;
-  readonly description: string;
   readonly capabilities: readonly string[];
 }
 
@@ -72,66 +74,51 @@ export interface PortfolioContent {
     readonly pendingLink: string;
     readonly languageLabel: string;
     readonly header: {
-      readonly broadcastLabel: string;
-      readonly channelPrefix: string;
-      readonly homeChannelLabel: string;
-      readonly currentChannelLabel: string;
       readonly navigationLabel: string;
       readonly skipLabel: string;
       readonly languageTargetLabel: string;
     };
   };
   readonly intro: {
-    readonly eyebrow: string;
     readonly name: "Miquel Manzano";
     readonly role: string;
     readonly summary: string;
     readonly availability: string;
     readonly projectsLabel: string;
-    readonly contactLabel: string;
+    readonly resumeLabel: string;
+    readonly linkedinLabel: string;
   };
   readonly method: {
-    readonly terminal: {
-      readonly channelPrefix: string;
-      readonly nodesLabel: string;
-      readonly linkedLabel: string;
-      readonly legendPrefix: string;
-      readonly legendLink: string;
-      readonly linkedDescription: string;
-      readonly carrier: string;
-      readonly sideNote: string;
-    };
-    readonly eyebrow: string;
     readonly heading: string;
     readonly stages: readonly [MethodStage, MethodStage, MethodStage, MethodStage];
   };
   readonly projects: {
-    readonly eyebrow: string;
     readonly heading: string;
     readonly labels: {
-      readonly channelPrefix: string;
-      readonly indexLabel: string;
-      readonly summaryLabel: string;
       readonly highlightsLabel: string;
       readonly stackLabel: string;
-      readonly sourceLabel: string;
+      readonly demoLabel: string;
+      readonly repositoryLabel: string;
       readonly enlargeLabel: string;
       readonly closeLabel: string;
     };
     readonly items: readonly PrimaryProject[];
   };
+  readonly experience: {
+    readonly heading: string;
+    readonly items: readonly ExperienceItem[];
+  };
   readonly education: {
-    readonly eyebrow: string;
     readonly heading: string;
     readonly currentLabel: string;
-    readonly traceLabel: string;
     readonly items: readonly EducationItem[];
   };
   readonly contact: {
-    readonly eyebrow: string;
     readonly heading: string;
     readonly emailLabel: string;
     readonly githubLabel: string;
+    readonly linkedinLabel: string;
+    readonly resumeLabel: string;
     readonly lead: string;
     readonly statusLabel: string;
     readonly availability: string;
@@ -141,5 +128,8 @@ export interface PortfolioContent {
     readonly closing: string;
     readonly email: ExternalDestination;
     readonly github: ExternalDestination;
+    readonly linkedin: ExternalDestination;
+    /** Path of the PDF inside the site. */
+    readonly resume: `/cv/${string}.pdf`;
   };
 }

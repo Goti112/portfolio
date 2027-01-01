@@ -1,12 +1,14 @@
 import {
   contactDestinations,
+  projectDemos,
   projectRepositories,
 } from "@/content/destinations";
 import type { PortfolioContent } from "@/content/types";
 
 const spanishNavigation = [
-  { label: "Tecnologías", target: "capabilities" },
   { label: "Proyectos", target: "projects" },
+  { label: "Experiencia", target: "experience" },
+  { label: "Tecnologías", target: "capabilities" },
   { label: "Formación", target: "education" },
   { label: "Contacto", target: "contact" },
 ] as const;
@@ -15,10 +17,6 @@ const spanishSystem = {
   pendingLink: "Repositorio próximamente",
   languageLabel: "Cambiar idioma",
   header: {
-    broadcastLabel: "REC",
-    channelPrefix: "CH",
-    homeChannelLabel: "PERFIL",
-    currentChannelLabel: "Sección actual",
     navigationLabel: "Navegación principal",
     skipLabel: "Saltar al contenido",
     languageTargetLabel: "English",
@@ -26,33 +24,22 @@ const spanishSystem = {
 } as const;
 
 const spanishIntro = {
-  eyebrow: "Portfolio / Desarrollo de aplicaciones",
   name: "Miquel Manzano",
   role: "Desarrollador de aplicaciones",
-  summary: "Construyo aplicaciones web y móviles con foco en interfaces claras, datos útiles y soluciones que funcionan.",
-  availability: "Busco prácticas de DAM de septiembre de 2027 a 2028.",
+  summary: "Hago aplicaciones web completas con TypeScript, React y Java: la interfaz, el servidor y la base de datos.",
+  availability: "Busco prácticas de DAM de septiembre de 2027 a 2028",
   projectsLabel: "Ver proyectos",
-  contactLabel: "Contactar",
+  resumeLabel: "Descargar CV",
+  linkedinLabel: "LinkedIn",
 } as const;
 
 const spanishMethod = {
-  eyebrow: "Capacidades",
   heading: "Tecnologías",
-  terminal: {
-    channelPrefix: "CH",
-    nodesLabel: "NODOS",
-    linkedLabel: "LINKED",
-    legendPrefix: "usada en proyectos reales",
-    legendLink: "Ver proyectos ↓",
-    linkedDescription: "usada en proyectos",
-    carrier: "NO CARRIER → CONECTADO",
-    sideNote: "PRESENT DAY, PRESENT TIME",
-  },
   stages: [
-    { id: "languages", label: "LENGUAJES", description: "Bases de programación que sigo ampliando a través de proyectos.", capabilities: ["TypeScript", "JavaScript", "PHP", "Java", "C#", "Python", "Dart", "SQL"] },
-    { id: "web", label: "WEB", description: "Interfaces y experiencias web claras, responsivas y accesibles.", capabilities: ["React", "Next.js", "HTML", "CSS", "Tailwind CSS", "Vite", "GSAP", "Three.js"] },
-    { id: "data-applications", label: "BACKEND Y MÓVIL", description: "APIs, lógica de servidor, bases de datos SQL y NoSQL, y aplicaciones móviles.", capabilities: ["Node.js", "Laravel", "Spring Boot", "REST APIs", "MVC", "PostgreSQL", "MySQL", "MongoDB", "Supabase", "Prisma", "Flutter", "Google ML Kit"] },
-    { id: "quality", label: "TESTING Y DEVOPS", description: "Probar, versionar, automatizar y desplegar aplicaciones, trabajando con metodologías ágiles.", capabilities: ["Git", "GitHub Actions", "Docker", "Vitest", "Linux", "Vercel", "Scrum"] },
+    { id: "languages", label: "Lenguajes", capabilities: ["TypeScript", "Java", "SQL"] },
+    { id: "web", label: "Frontend", capabilities: ["React", "Next.js", "Tailwind CSS", "Vite", "Three.js"] },
+    { id: "backend", label: "Backend y datos", capabilities: ["Node.js", "Spring Boot", "PostgreSQL"] },
+    { id: "quality", label: "Pruebas y despliegue", capabilities: ["Vitest", "Playwright", "Docker", "GitHub Actions", "Vercel"] },
   ],
 } as const;
 
@@ -61,36 +48,23 @@ export const portfolioSpanish = {
   meta: {
     title: "Miquel Manzano — Desarrollador Full Stack",
     description:
-      "Portfolio de Miquel Manzano, desarrollador full stack en Barcelona: apps web y móviles con React, TypeScript, Next.js, Node.js, Java y Flutter.",
+      "Portfolio de Miquel Manzano, desarrollador full stack en Barcelona: aplicaciones web con React, TypeScript, Next.js, Java y Spring Boot. Busca prácticas de DAM.",
   },
   navigation: spanishNavigation,
   system: spanishSystem,
   intro: spanishIntro,
   method: spanishMethod,
   projects: {
-    eyebrow: "Trabajo seleccionado / 04",
     heading: "Proyectos",
     labels: {
-      channelPrefix: "CH",
-      indexLabel: "Canales de proyectos",
-      summaryLabel: "Qué hace",
       highlightsLabel: "Qué construí",
-      stackLabel: "Stack",
-      sourceLabel: "Captura real",
+      stackLabel: "Tecnologías",
+      demoLabel: "Ver demo",
+      repositoryLabel: "Código",
       enlargeLabel: "Ampliar captura",
       closeLabel: "Cerrar",
     },
     items: [
-      {
-        id: "github-city",
-        name: "GitHub City",
-        summary: "Convierte cualquier perfil de GitHub en una ciudad 3D que se puede recorrer.",
-        highlights: ["Escena 3D con React Three Fiber: cada repositorio es un edificio y cada lenguaje un barrio", "API serverless que agrega el perfil con una sola consulta GraphQL a GitHub", "Duelo entre perfiles y tarjetas de vista previa para compartir en redes"],
-        technologies: ["TypeScript", "React", "Three.js", "Vite", "Vercel", "Vitest"],
-        tooling: ["GitHub Actions"],
-        screenshot: { src: "/projects/github-city.webp", width: 1280, height: 720, alt: "Captura de GitHub City: ciudad 3D de noche generada a partir de un perfil de GitHub, con edificios de neón agrupados por lenguaje." },
-        repository: projectRepositories["github-city"],
-      },
       {
         id: "weft",
         name: "Weft",
@@ -100,6 +74,7 @@ export const portfolioSpanish = {
         tooling: ["GitHub Actions", "Docker"],
         screenshot: { src: "/projects/weft.webp", width: 1440, height: 1018, alt: "Captura de Weft: tres editores del mismo documento, conectados y con el mismo texto tras el escenario guiado, junto a los controles de red simulada y el inspector del protocolo." },
         repository: projectRepositories["weft"],
+        demo: projectDemos["weft"],
       },
       {
         id: "animelist",
@@ -110,6 +85,18 @@ export const portfolioSpanish = {
         tooling: ["GitHub Actions"],
         screenshot: { src: "/projects/animelist.webp", width: 1280, height: 800, alt: "Captura de Animelist: guía de la semana con los episodios de cada día en columnas." },
         repository: projectRepositories["animelist"],
+        demo: projectDemos["animelist"],
+      },
+      {
+        id: "github-city",
+        name: "GitHub City",
+        summary: "Convierte cualquier perfil de GitHub en una ciudad 3D que se puede recorrer.",
+        highlights: ["Escena 3D con React Three Fiber: cada repositorio es un edificio y cada lenguaje un barrio", "API serverless que agrega el perfil con una sola consulta GraphQL a GitHub", "Duelo entre perfiles y tarjetas de vista previa para compartir en redes"],
+        technologies: ["TypeScript", "React", "Three.js", "Vite", "Vercel", "Vitest"],
+        tooling: ["GitHub Actions"],
+        screenshot: { src: "/projects/github-city.webp", width: 1280, height: 720, alt: "Captura de GitHub City: ciudad 3D de noche generada a partir de un perfil de GitHub, con edificios de neón agrupados por lenguaje." },
+        repository: projectRepositories["github-city"],
+        demo: projectDemos["github-city"],
       },
       {
         id: "lookdiff",
@@ -123,24 +110,38 @@ export const portfolioSpanish = {
       },
     ],
   },
+  experience: {
+    heading: "Experiencia",
+    items: [
+      {
+        id: "drone-internship",
+        role: "Desarrollador frontend en prácticas",
+        company: "Empresa de drones",
+        period: "Enero — julio de 2026",
+        startMonth: "2026-01",
+        endMonth: "2026-07",
+        highlights: ["Desarrollé una estación de control web para drones con React y TypeScript.", "Hice el mapa de misión en 2D y la vista 3D del vuelo.", "Mostré en la interfaz la telemetría en vivo, recibida por MAVLink."],
+        technologies: ["TypeScript", "React", "MAVLink"],
+      },
+    ],
+  },
   education: {
-    eyebrow: "Trayectoria / 2022—actualidad",
     heading: "Formación",
     currentLabel: "En curso",
-    traceLabel: "Signal trace // 2022 → ahora",
     items: [
-      { qualification: "Sistemas Microinformáticos y Redes", level: "Grado Medio", abbreviation: "SMX", institution: "Institut Bernat el Ferrer", startYear: 2022, endYear: 2024 },
-      { qualification: "Desarrollo de Aplicaciones Web", level: "Grado Superior", abbreviation: "DAW", institution: "Institut Bernat el Ferrer", startYear: 2024, endYear: 2026, internship: { label: "Prácticas en empresa", period: "Ene — Jul 2026", startMonth: "2026-01", endMonth: "2026-07", description: "Desarrollo de aplicaciones web con React y TypeScript.", technologies: ["TypeScript", "React"] } },
       { qualification: "Desarrollo de Aplicaciones Multiplataforma", level: "Grado Superior", abbreviation: "DAM", institution: "Institut Gabriela Mistral", startYear: 2026, endYear: null },
+      { qualification: "Desarrollo de Aplicaciones Web", level: "Grado Superior", abbreviation: "DAW", institution: "Institut Bernat el Ferrer", startYear: 2024, endYear: 2026 },
+      { qualification: "Sistemas Microinformáticos y Redes", level: "Grado Medio", abbreviation: "SMX", institution: "Institut Bernat el Ferrer", startYear: 2022, endYear: 2024 },
     ],
   },
   contact: {
-    eyebrow: "Contacto",
     heading: "¿Hablamos?",
     emailLabel: "Correo",
     githubLabel: "GitHub",
+    linkedinLabel: "LinkedIn",
+    resumeLabel: "Descargar CV",
     lead: "Busco prácticas de DAM como desarrollador de aplicaciones web y móviles, de septiembre de 2027 a 2028.",
-    statusLabel: "Status",
+    statusLabel: "Estado",
     availability: "Prácticas · sept 2027",
     details: [
       { label: "Rol", value: "Desarrollador de aplicaciones · Web / Mobile" },
@@ -152,5 +153,7 @@ export const portfolioSpanish = {
     closing: "End of transmission // Present day, present time",
     email: contactDestinations.email,
     github: contactDestinations.github,
+    linkedin: contactDestinations.linkedin,
+    resume: "/cv/miquel-manzano-cv-es.pdf",
   },
 } as const satisfies PortfolioContent;

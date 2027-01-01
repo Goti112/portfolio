@@ -10,12 +10,9 @@ interface ExperienceHeaderProps {
 export function ExperienceHeader({ content }: ExperienceHeaderProps): React.JSX.Element {
   const [mode, setMode] = useState<"docked" | "floating">("docked");
   const [activeTarget, setActiveTarget] = useState<NavigationItem["target"] | null>(null);
-  const [tuning, setTuning] = useState(false);
   const lockActiveRef = useRef(false);
   const unlockTimeoutRef = useRef<number | null>(null);
   const releaseLockRef = useRef<() => void>(() => undefined);
-  const previousTargetRef = useRef<NavigationItem["target"] | null>(activeTarget);
-  const hasInteractedRef = useRef(false);
   const headerCopy = content.system.header;
 
   const resetUnlockTimeout = (): void => {
@@ -24,18 +21,10 @@ export function ExperienceHeader({ content }: ExperienceHeaderProps): React.JSX.
   };
 
   const lockTarget = (target: NavigationItem["target"] | null): void => {
-    hasInteractedRef.current = true;
     lockActiveRef.current = true;
     setActiveTarget(target);
     resetUnlockTimeout();
   };
-
-  useEffect((): void => {
-    if (previousTargetRef.current !== activeTarget && hasInteractedRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTuning(true);
-    }
-    previousTargetRef.current = activeTarget;
-  }, [activeTarget]);
 
   useEffect((): (() => void) => {
     const sections = content.navigation
@@ -105,8 +94,7 @@ export function ExperienceHeader({ content }: ExperienceHeaderProps): React.JSX.
     }
 
     const syncMode = (): void => {
-      hasInteractedRef.current = true;
-      setMode(window.scrollY > 48 ? "floating" : "docked");
+        setMode(window.scrollY > 48 ? "floating" : "docked");
       if (lockActiveRef.current) resetUnlockTimeout();
       commit();
     };
@@ -139,10 +127,6 @@ export function ExperienceHeader({ content }: ExperienceHeaderProps): React.JSX.
   const targetLocale = content.locale === "es" ? "en" : "es";
   const targetHref = content.locale === "es" ? "/en" : "/";
   const targetLabel = headerCopy.languageTargetLabel;
-  const activeItem = content.navigation.find((item) => item.target === activeTarget);
-  const activeChannelIndex = activeItem ? content.navigation.indexOf(activeItem) + 1 : 0;
-  const activeLabel = activeItem?.label ?? headerCopy.homeChannelLabel;
-
   return (
     <>
       <a className="skip-link" href="#main-content" onClick={() => lockTarget(null)}>{skipLabel}</a>
@@ -150,41 +134,24 @@ export function ExperienceHeader({ content }: ExperienceHeaderProps): React.JSX.
         <a className="experience-header__brand" href="#profile" onClick={() => lockTarget(null)}>
           <span className="experience-header__rec-dot" aria-hidden="true" />
           <span className="experience-header__brand-name">{content.intro.name}</span>
-          <span className="experience-header__brand-short" aria-hidden="true">M. MANZANO</span>
-          <span className="experience-header__rec" aria-hidden="true">{" // "}{headerCopy.broadcastLabel}</span>
+          <span className="experience-header__brand-short" aria-hidden="true">MM</span>
         </a>
         <nav aria-label={navigationLabel}>
           <ul className="experience-header__navigation">
-            {content.navigation.map((item, index) => (
-              <li key={item.target}>
+            {content.navigation.map((item) => (
+              <li key={item.target} data-target={item.target}>
                 <a
                   href={`#${item.target}`}
                   aria-current={activeTarget === item.target ? "location" : undefined}
                   data-active={activeTarget === item.target}
                   onClick={() => lockTarget(item.target)}
                 >
-                  <span className="experience-header__channel-copy">
-                    <span className="experience-header__channel-number" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="experience-header__channel-label">{item.label}</span>
-                  </span>
+                  {item.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <p
-          className="experience-header__osd"
-          data-channel={activeChannelIndex}
-          data-tuning={tuning}
-          onAnimationEnd={() => setTuning(false)}
-        >
-          <span className="sr-only">{headerCopy.currentChannelLabel}: </span>
-          <span aria-hidden="true">{headerCopy.channelPrefix} {String(activeChannelIndex).padStart(2, "0")}</span>
-          <span className="experience-header__osd-arrow" aria-hidden="true">▸</span>
-          <span className="experience-header__osd-label">{activeLabel}</span>
-        </p>
         <a className="experience-header__language" href={targetHref} hrefLang={targetLocale} lang={targetLocale}>
           <span className="sr-only">{content.system.languageLabel}: {targetLabel}</span>
           <span aria-hidden="true" className="experience-header__lang-option" data-locale="es" data-current={content.locale === "es"}>ES</span>

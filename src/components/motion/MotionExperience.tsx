@@ -1,16 +1,10 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { Component, useCallback, useRef, useState } from "react";
-import type { ErrorInfo, ReactNode, RefObject } from "react";
-import { createPortfolioMotion } from "@/motion/create-portfolio-motion";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 
-gsap.registerPlugin(useGSAP);
-
-interface MotionExperienceProps {
-  readonly root: RefObject<HTMLDivElement | null>;
-}
+// The page is complete without motion, so the animation library loads last.
+const MotionScenes = lazy(() => import("@/components/motion/MotionScenes"));
 
 interface MotionErrorBoundaryProps {
   readonly children: ReactNode;
@@ -39,35 +33,32 @@ class MotionErrorBoundary extends Component<MotionErrorBoundaryProps, MotionErro
   }
 }
 
-export function MotionExperience({ root }: MotionExperienceProps): null {
-  useGSAP(() => {
-    const element = root.current;
-    if (element === null) {
-      throw new Error("MotionExperience could not resolve its root");
-    }
-    return createPortfolioMotion(element);
-  }, { scope: root });
-  return null;
-}
-
 interface PortfolioExperienceRootProps {
   readonly children: ReactNode;
 }
 
 export function PortfolioExperienceRoot({ children }: PortfolioExperienceRootProps): React.JSX.Element {
   const root = useRef<HTMLDivElement>(null);
-  const [hasRoot, setHasRoot] = useState<boolean>(false);
-  const setMotionRoot = useCallback((element: HTMLDivElement | null): void => {
-    root.current = element;
-    setHasRoot(element !== null);
+  const [pageLoaded, setPageLoaded] = useState<boolean>(false);
+
+  useEffect((): (() => void) | undefined => {
+    const start = (): void => setPageLoaded(true);
+    if (document.readyState === "complete") {
+      const frame = requestAnimationFrame(start);
+      return (): void => cancelAnimationFrame(frame);
+    }
+    window.addEventListener("load", start, { once: true });
+    return (): void => window.removeEventListener("load", start);
   }, []);
 
   return (
-    <div ref={setMotionRoot} className="portfolio-shell" data-motion-root data-motion-state="static">
+    <div ref={root} className="portfolio-shell" data-motion-root data-motion-state="static">
       {children}
-      {hasRoot ? (
+      {pageLoaded ? (
         <MotionErrorBoundary>
-          <MotionExperience root={root} />
+          <Suspense fallback={null}>
+            <MotionScenes root={root} />
+          </Suspense>
         </MotionErrorBoundary>
       ) : null}
     </div>
