@@ -85,8 +85,10 @@ scripts/        Content validation and local static server
 
 ## Related projects
 
-- [BorderPass AI](https://github.com/Goti112/borderpass-ai) — auditable CBAM compliance workspace for import operations.
-- [QGC Planner](https://github.com/Goti112/Mission-Planner-Demo) — web mission planner for drones with 2D and 3D views.
+- [Weft](https://github.com/Goti112/weft): local-first collaborative text editor with a Java and Spring Boot sync server.
+- [Animelist](https://github.com/Goti112/animelist): anime tracker with list import and taste comparison.
+- [GitHub City](https://github.com/Goti112/github-city): turns any GitHub profile into a 3D city.
+- [lookdiff](https://github.com/Goti112/lookdiff): compares how a web app looks before and after a change.
 
 ## Contact
 

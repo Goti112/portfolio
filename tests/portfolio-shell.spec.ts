@@ -521,7 +521,7 @@ test("shows recruiter status and copies the contact email", async ({ page, conte
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/es");
   const contact = page.locator("#contact");
-  await expect(contact).toContainText("Disponibilidad inmediata");
+  await expect(contact).toContainText("Prácticas · sept 2027");
   await expect(contact.locator("dt")).toHaveText(["Rol", "Jornada", "Ubicación"]);
   await expect(contact).toContainText("Barcelona · Presencial, híbrido o remoto");
   await contact.getByRole("button", { name: "Copiar correo" }).click();
